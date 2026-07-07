@@ -4,10 +4,7 @@ The following items require live verification before final publication:
 
 - ARIN NRPM current text.
 - Applicable RIR policy corpus in targeted regions.
-- IANA IPv6 Address Space registry current fields.
-- IANA IPv6 Special-Purpose registry current fields.
-- RFC 9812 status/title/details.
-- RFC 6483, 6491, 7608, 8092, 8195, 8455? (if referenced) titles and publication details.
+- RFC 7608, 8092, 8195, and 8455 (if referenced) titles and publication details.
 - ARDC public 44Net/registration/verification materials.
 - ARDC verification/portal materials.
 - IARU public materials.

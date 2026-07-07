@@ -11,11 +11,10 @@ experimental, emergency, and public-service amateur-radio networking.
 
 The active revision:
 
-- requests no IANA action,
+- is a RIR-only operational registry profile with no IANA request,
 - does not request `44::/16`,
 - is not a special-use ASN proposal,
-- is informational and non-standard-track,
-- relies on a future IETF/IANA `/24` discussion only as a non-normative appendix.
+- is informational and non-standard-track.
 
 ## Current actor framing
 

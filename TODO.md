@@ -28,7 +28,5 @@ Owner field indicates responsible party. Status uses `open` / `in_progress` / `b
 
 - [ ] **Add verifiable citations for ARIN NRPM** | owner: **operator** | status: open
 - [ ] **Collect verified RIR policy excerpts for primary deployment region** | owner: **operator** | status: open
-- [ ] **Collect current IANA registry facts for possible future path** | owner: **operator** | status: open
 - [ ] **Collect ARDC/AAARC legal documents if available** | owner: **operator** | status: open
 - [ ] **Document deletion policy for raw verification records** | owner: **operator/privacy** | status: open
-
