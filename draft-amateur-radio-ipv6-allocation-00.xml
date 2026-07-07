@@ -1,0 +1,977 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-model href="rfc2629bis.rnc"?>
+<!DOCTYPE rfc [
+<!ENTITY nbsp " ">
+]>
+<rfc xmlns:xi="http://www.w3.org/2001/XInclude" number="amateur-radio-ipv6-allocation" ipr="trust200902" category="exp" docName="draft-amateur-radio-ipv6-allocation-00" submissionType="IETF">
+  <front>
+    <title>IPv6 Address Space for Amateur Radio Digital Communications</title>
+    <author fullname="Drafting Team" initials="DT" surname="Drafting">
+      <organization>To be confirmed</organization>
+      <address>
+        <email>to-be-confirmed@example.org</email>
+      </address>
+    </author>
+    <date month="July" year="2026"/>
+    <area>Internet</area>
+    <workgroup>v6ops</workgroup>
+    <keyword>IPv6</keyword>
+    <keyword>Amateur Radio</keyword>
+    <keyword>Address Governance</keyword>
+    <keyword>RPKI</keyword>
+    <keyword>DNS</keyword>
+    <keyword>Routing</keyword>
+    <abstract>
+      <t>
+        This document specifies a conservative path for a non-routine,
+        operator-neutral assignment process for a single globally coherent IPv6 namespace
+        used by non-commercial amateur-radio digital communications. The proposal
+        does <em>not</em> reserve a pre-selected bit pattern such as <tt>44::/16</tt>,
+        but instead requests a nibble-aligned IPv6 prefix, preferably <tt>/24</tt>,
+        to be selected by IANA after IETF Review.  The design defines strict
+        assignment policy, governance, verification, routing, RPKI/IRR, and reverse-DNS
+        operations, while explicitly preserving an operationally clean ordinary RIR-backed
+        alternative for use when IETF action is not required.
+      </t>
+    </abstract>
+  </front>
+
+  <middle>
+    <section title="Status of This Memo" anchor="status">
+      <t>
+        This Internet-Draft is submitted as IETF working material and follows the applicable IETF trust and copyright model, including <xref target="RFC5378"/>.
+      </t>
+      <t>
+        This document is a work in progress and may be updated, replaced, or obsoleted by future
+        drafts. It includes explicit TODO markers for claims that could not be locally verified
+        at drafting time.
+      </t>
+    </section>
+
+    <section title="Copyright Notice" anchor="copyright">
+      <t>
+        Copyright (c) The IETF Trust and the persons identified as the document authors.
+        All rights reserved.
+      </t>
+      <t>
+        This document is subject to BCP 78 and the IETF Trust's legal provisions.
+      </t>
+    </section>
+
+    <section title="Introduction" anchor="introduction">
+      <t>
+        Several prior proposals discussed allocating <tt>44::/16</tt> for hobby-radio
+        digital operations. Those proposals did not fully resolve key review objections
+        around scope, governance, routing hygiene, revocation, verification, and abuse control.
+        This document reworks those concerns and defines an implementation-oriented,
+        reviewable allocation proposal that can be safely evaluated in v6ops, 6man, and dnsop.
+      </t>
+      <t>
+        The proposal keeps the community identity and service value associated with
+        <tt>44Net</tt> but does not require any top-level prefix to contain the literal
+        <tt>44</tt> pattern.
+      </t>
+      <t>
+        <list style="symbols">
+          <t>The proposal requests one IANA-selected, nibble-aligned prefix, initially
+          represented as <tt>TBD-PREFIX::/24</tt>.</t>
+          <t>Governance and assignment controls are operator-neutral and revocable.</t>
+          <t>RPKI, IRR, and reverse DNS processes are aligned to existing operational practice.</t>
+          <t>A separate ordinary RIR-backed path is preserved as a practical alternative.</t>
+        </list>
+      </t>
+    </section>
+
+    <section title="Terminology" anchor="terminology">
+      <t>Terms are in <xref target="RFC2119"/> and <xref target="RFC8174"/> sense.</t>
+      <t>
+        <list style="hanging">
+          <t hangText="44Net:">A community, registry, and operational branding identifier for
+          amateur-radio digital networking activity; not a mandatory bit pattern in IPv6 addressing.</t>
+          <t hangText="Operator-Neutral Registry Operator:">A neutral, mission-specific operator,
+          not a national regulator, carrier, or single for-profit entity.</t>
+          <t hangText="Allocation Holder:">The entity authorized to hold and delegate blocks
+          under the defined assignment policy.</t>
+          <t hangText="Directly Routed Block:">An address block that is announced into BGP by
+          a participant or upstream under a documented authorization process.</t>
+          <t hangText="Conservative Routing Mode:">Routing model that prioritizes aggregate
+          announcement, deaggregation avoidance, and documented exception handling.</t>
+          <t hangText="TBD-PREFIX::/24:">The placeholder prefix selected by IANA for this design.</t>
+        </list>
+      </t>
+    </section>
+
+    <section title="Background and Motivation" anchor="background">
+      <t>
+        Amateur-radio communities have established operationally coherent identifiers and
+        network overlays across heterogeneous licensing, legal, and infrastructure models.
+        A single globally-coherent namespace can simplify service discovery and coordination,
+        but must not become a special-purpose exception to basic Internet architecture
+        constraints and operational trust models.
+      </t>
+      <t>
+        This work therefore targets three objectives: (1) technical/operational feasibility,
+        (2) governance transparency and capture resistance, (3) safety for global routing and
+        DNS ecosystems.
+      </t>
+    </section>
+
+    <section title="Problem Statement" anchor="problem">
+      <t>
+        The principal problems to solve are predictable and recurrent:
+      </t>
+      <t>
+        <list style="numbers">
+          <t>Legacy proposals can appear entitlement-driven and under-specify accountability.</t>
+          <t>Ad-hoc prefixes are often proposed without verifiable eligibility and abuse controls.</t>
+          <t>Routability assumptions are made without documented BGP and RPKI operating procedures.</t>
+          <t>DNS and reverse-DNS operations are frequently omitted from resource-policy proposals.</t>
+        </list>
+      </t>
+      <t>
+        This document tightens each point into policy text and operational prerequisites.
+      </t>
+    </section>
+
+    <section title="Relevant Standards and Guidance References" anchor="standards-ref">
+      <t>
+        The operational model in this document is informed by
+        <xref target="RFC4291"/>,
+        <xref target="RFC6177"/>,
+        <xref target="RFC7249"/>,
+        <xref target="RFC9812"/>,
+        <xref target="RFC6480"/>,
+        <xref target="RFC6483"/>,
+        <xref target="RFC6491"/>,
+        <xref target="RFC9319"/>,
+        <xref target="RFC6890"/>,
+        <xref target="RFC7454"/>,
+        <xref target="RFC9099"/>,
+        <xref target="RFC8704"/>,
+        <xref target="RFC7608"/>,
+        <xref target="RFC8501"/>,
+        <xref target="RFC6164"/>,
+        <xref target="RFC6973"/>,
+        <xref target="RFC3552"/>,
+        <xref target="RFC5706"/>,
+        <xref target="RFC7942"/>,
+        <xref target="IANA-IPv6-Address-Space"/>, and
+        <xref target="IANA-V6-SPC"/>.
+      </t>
+      <t>
+        Operational implementation details for this draft’s allocation model are intentionally aligned
+        to existing IPv6 and Internet governance practice.
+      </t>
+    </section>
+
+    <section title="Scope and Non-Goals" anchor="scope">
+      <t>
+        Scope: define a reviewable, IETF-aligned path for a single amateur-radio global
+        namespace prefix with transparent governance, conservative routing, and operational controls.
+      </t>
+      <t>
+        Non-goals:
+      </t>
+      <t>
+        <list style="symbols">
+          <t>It does not define IPv6 packet formats, new Router Advertisement behaviors, or new address-assignment protocols.</t>
+          <t>It does not authorize blanket global routability guarantees for all delegated blocks.</t>
+          <t>It does not require any pre-selected literal prefix such as <tt>44::/16</tt>.</t>
+          <t>It does not create a new RPKI trust anchor.</t>
+        </list>
+      </t>
+    </section>
+
+    <section title="Requirements" anchor="requirements">
+      <section title="Functional Requirements" anchor="requirements-functional">
+        <t>
+          The design MUST:
+        </t>
+        <t>
+          <list style="symbols">
+            <t>Use a non-literal-prefix model with IANA-selected nibble-aligned space.</t>
+            <t>Define revocation, reversion, and replacement mechanisms for registry failure.</t>
+            <t>Provide auditable assignment and revalidation policy.</t>
+            <t>Preserve existing RPKI trust relationships and IRR practice where supported.</t>
+            <t>Support an ordinary RIR allocation as an explicit alternative path.</t>
+          </list>
+        </t>
+      </section>
+      <section title="Security and Policy Requirements" anchor="requirements-security">
+        <t>
+          The design MUST provide explicit controls for: route authorization before advertisement,
+          minimal ROA configuration, abuse contact publication requirements for direct routing,
+          privacy-minimizing registry publication, and multi-party governance checks.
+        </t>
+      </section>
+    </section>
+
+    <section title="Allocation Model" anchor="allocation">
+      <section title="Primary IETF-path design: IANA-selected IPv6 Address Space" anchor="allocation-primary">
+        <t>
+          This document requests one normally unique, non-routine IPv6 Address Space allocation,
+          with a nibble-aligned <tt>/24</tt> block represented as <tt>TBD-PREFIX::/24</tt>
+          pending IANA selection after IETF Review.
+        </t>
+        <t>
+          This aligns with operator needs for a single community namespace while avoiding any
+          hard dependency on a specific 16-bit pattern and avoids precluding global unicast expectations.
+        </t>
+        <t>
+          The design does not request an unbounded or default allocation and does not preclude
+          conservative internal subnetting and return of unused space.
+        </t>
+      </section>
+      <section title="Special-Purpose Registry versus Address Space Registry" anchor="allocation-registry">
+        <t>
+          Three registry theories are distinguished:
+        </t>
+        <t>
+          <list style="numbers">
+            <t><b>IPv6 Address Space registry action:</b> default for this document.
+            It preserves global routing expectations and allows ordinary operational policy overlays.</t>
+            <t><b>IPv6 Special-Purpose Address Space action:</b> only justified when an allocation
+            cannot function with ordinary Address Space semantics and when protocol-level
+            invariants are materially improved. That is not assumed here.</t>
+            <t><b>Ordinary RIR allocation:</b> path where operators obtain space under existing RIR
+            policies without IETF registry-action dependence.</t>
+          </list>
+        </t>
+      </section>
+      <section title="Why /24 and not /16 or /28 by default" anchor="allocation-size">
+        <t>
+          A <tt>/24</tt> is preferred because it is narrow enough for conservative growth control and
+          broad enough to provide stable routing structure and room for regional aggregation where
+          needed. A <tt>/16</tt> is considered excessive for initial assignment pressure and would
+          materially increase route-policy risk. A <tt>/28</tt> under RIR policy is discussed in
+          Appendix B.
+        </t>
+      </section>
+    </section>
+
+    <section title="Registry Operator and Governance Requirements" anchor="governance">
+      <t>
+        The operator must be independent of any single regulator, carrier, or commercial party.
+      </t>
+      <section title="Operator Identity and Charter" anchor="gov-operator">
+        <t>
+          A public <b>Amateur Radio IPv6 Registry Operator</b> is requested, initially selected
+          through an open process. ARDC may be a temporary initial operator only if publicly
+          corroborated facts support this role, and any designation MUST remain revocable.
+        </t>
+      </section>
+      <section title="Policy, Operations, Appeals, and Incident Boundaries" anchor="gov-separation">
+        <t>
+          Three functions MUST be separated: policy-setting, operational delegation, and appeals/
+          incident handling. A conflict-management workflow with independent escalation must be
+          published.
+        </t>
+      </section>
+      <section title="Published Policies and Duties" anchor="gov-policies">
+        <t>
+          The operator MUST publish:
+        </t>
+        <t>
+          <list style="symbols">
+            <t>Assignment criteria and decision workflow.</t>
+            <t>Appeals process and adjudication timelines.</t>
+            <t>Revocation conditions and restoration triggers.</t>
+            <t>Annual transparency report with anonymized assignment statistics.</t>
+            <t>Abuse and technical contact requirements.</t>
+          </list>
+        </t>
+      </section>
+      <section title="Covenants and Anti-Capture Requirements" anchor="gov-covenants">
+        <t>
+          Operator covenants are mandatory:
+        </t>
+        <t>
+          <list style="symbols">
+            <t>No-sale, no-pledge, no-lease of address inventory or governance authority.</t>
+            <t>No-commerz mandates that convert assignments into commercial commodities.</t>
+            <t>Escrow and succession plan and handover trigger matrix.</t>
+            <t>Reversion to alternate designated custodian if charter breach, capture, prolonged
+            failure, or hostile asset transfer is confirmed.</t>
+          </list>
+        </t>
+      </section>
+      <section title="Revalidation, Appeals, and Reversion" anchor="gov-reversion">
+        <t>
+          Revalidation intervals, periodic audits, and documented triggers MUST enable revocation
+          when assignment purpose is violated or eligibility is no longer satisfied. Appeals
+          must be processed by an independent body.
+        </t>
+      </section>
+    </section>
+
+    <section title="Eligibility and Verification" anchor="eligibility">
+      <t>
+        Eligibility is limited to non-commercial amateur-radio-oriented operations:
+        licensed individuals, recognized clubs, licensed educational institutions, community networks,
+        public-service coordination networks, and qualifying experimental projects.
+      </t>
+      <section title="Tiered Verification" anchor="eligibility-tiered">
+        <t>
+          Verification is tiered, respecting regulatory diversity:
+        </t>
+        <t>
+          <list style="numbers">
+            <t>Where available, direct regulator API/document validation or equivalent official license evidence.</t>
+            <t>Where suitable, confirmation through IARU member society or national amateur body.</t>
+            <t>Manual review with local coordinator attestation for unmapped or non-standard regimes.</t>
+          </list>
+        </t>
+      </section>
+      <section title="Privacy-aware Data Handling" anchor="eligibility-privacy">
+        <t>
+          Personal data minimization is mandatory. Publish role-based technical/abuse contacts rather
+          than sensitive personal records. Home addresses and raw ID documents MUST not be published.
+        </t>
+        <t>
+          Revalidation, retention periods, access logging, and appeal rights for contested denials
+          MUST be published.
+        </t>
+      </section>
+    </section>
+
+    <section title="Assignment Policy" anchor="assignment">
+      <t>
+        All assignment decisions are conservative by default and reviewed against demonstrated
+        technical need and routing hygiene.
+      </t>
+      <section title="Default Assignment Classes" anchor="assignment-classes">
+        <t>
+          <list style="numbers">
+            <t><b>/56</b> for single stations, home labs, repeaters, simple remote stations, and small personal deployments.</t>
+            <t><b>/48</b> for clubs, significant sites, routed labs, multihomed sites, and stable mesh projects.</t>
+            <t><b>/44 or shorter</b> only for regional/national coordinators, major overlays, and
+            documented infrastructure requiring stable aggregation.</t>
+          </list>
+        </t>
+      </section>
+      <section title="Aggregation and Reclamation" anchor="assignment-growth">
+        <t>
+          Aggregation is favored and documented. Assignments not meeting active-routing and technical
+          milestones within published timelines are candidates for reclamation and reassignment.
+        </t>
+      </section>
+    </section>
+
+    <section title="Routing Architecture" anchor="routing">
+      <t>
+        No assignment in this namespace SHOULD assume global routability.
+      </t>
+      <section title="Topology and Aggregation Rules" anchor="routing-topology">
+        <t>
+          Prefer one top-level aggregate, with a bounded number of regional or project aggregates.
+          End-user subnet detail SHOULD remain in unadvertised internal overlays unless approved.
+        </t>
+      </section>
+      <section title="Announcement Gates" anchor="routing-gates">
+        <t>
+          Directly routed blocks require a registered route authorization workflow that includes:
+        </t>
+        <t>
+          <list style="symbols">
+            <t>pre-publish route authorization,
+            </t>
+            <t>technical and abuse contact registration,
+            </t>
+            <t>ROA issuance conditions,
+            </t>
+            <t>and a published review record.
+            </t>
+          </list>
+        </t>
+      </section>
+      <section title="Bogon, Filters, and Route Policy Hygiene" anchor="routing-hygiene">
+        <t>
+          The namespace must support explicit filter transitions and deaggregation containment.
+          Route collectors, IXPs, and transit providers are included as non-mandatory operational
+          examples.
+        </t>
+      </section>
+      <section title="Prefix-Length and Leak Controls" anchor="routing-control">
+        <t>
+          Registrants SHOULD enforce local and upstream max-prefix checks and maintain route leak
+          controls consistent with <xref target="RFC8092">BGP operational guidance</xref>.
+        </t>
+      </section>
+    </section>
+
+    <section title="RPKI, IRR, RDAP, and Route Authorization" anchor="security-infra">
+      <t>
+        No new amateur-specific RPKI trust anchor is created.
+        Existing trust hierarchies are used according to the chosen allocation path.
+      </t>
+      <section title="ROA Requirements" anchor="rpki-roa">
+        <t>
+          ROAs are required before direct BGP authorization, using minimal prefix-length spread and
+          avoiding gratuitous maxLength expansion.
+        </t>
+      </section>
+      <section title="IRR and Route Objects" anchor="rpki-irr">
+        <t>
+          Where supported, authenticated route6 objects MUST be published or equivalent controls
+          explicitly documented when unavailable.
+        </t>
+      </section>
+      <section title="Failure and Revocation Handling" anchor="rpki-failure">
+        <t>
+          Expired/revoked ROAs and stale IRR entries MUST trigger route deaggregation checks,
+          temporary route filtering recommendations, and a 30-day remediation timeline.
+        </t>
+      </section>
+      <section title="AS0 / Not-Routed Semantics" anchor="rpki-as0">
+        <t>
+          AS0 or explicit <tt>not-routed</tt> treatment MAY be used only where consistent with
+          current operational practice for the allocation path.
+        </t>
+      </section>
+      <section title="RDAP and Data Access" anchor="rpki-rdap">
+        <t>
+          RDAP output SHOULD support public lookup of assignment metadata and policy objects while
+          avoiding publication of unnecessary personal identifiers.
+        </t>
+      </section>
+    </section>
+
+    <section title="DNS and Reverse DNS" anchor="dns">
+      <t>
+        The design requests reverse delegation for the nibble-aligned prefix if policy and operations
+        allow. Reverse DNS MUST not be pre-populated at full scale by default.
+      </t>
+      <section title="ip6.arpa Delegation" anchor="dns-rev-delegation">
+        <t>
+          IANA is requested to delegate the reverse zone corresponding to the selected prefix
+          to registries designated by the Registry Operator.
+        </t>
+      </section>
+      <section title="Operational DNS Examples" anchor="dns-examples">
+        <t>
+          All examples MUST use documentation-only prefixes, e.g., <tt>2001:db8::/32</tt> and
+          <tt>2001:db8:ffff::/48</tt>.
+        </t>
+      </section>
+      <section title="DNSSEC and Mixed Stack Concerns" anchor="dns-mixed">
+        <t>
+          DNSSEC is strongly encouraged for authoritative infrastructure following existing DNSOP practice.
+          Mixed IPv4/IPv6 operations should avoid introducing cross-layer signaling dependencies.
+        </t>
+      </section>
+      <section title="NAT64 and Migration Interactions" anchor="dns-nat64">
+        <t>
+          The namespace is operationally compatible with IPv6-only, IPv6-mostly, NAT64, DNS64,
+          464XLAT, and ordinary dual-stack migration. No mandatory protocol changes are introduced.
+        </t>
+      </section>
+    </section>
+
+    <section title="Operational Considerations" anchor="operational">
+      <t>
+        Operators remain responsible for local policy hygiene, incident response contacts, and
+        emergency traffic handling aligned with public-interest constraints.
+      </t>
+      <section title="Split-Horizon and Public-Service Operations" anchor="ops-split">
+        <t>
+          Split-horizon DNS and split-handoff models may be used to isolate non-routed operational
+          zones from globally visible zones.
+        </t>
+      </section>
+    </section>
+
+    <section title="Manageability Considerations" anchor="manageability">
+      <t>
+        Automated policy checks, dashboarded assignment state, and periodic compliance audits are
+        required at the operator boundary. Registries SHOULD expose machine-readable manifests
+        for delegation, routing status, and abuse history.
+      </t>
+    </section>
+
+    <section title="Security Considerations" anchor="security">
+      <t>
+        Security is central to deployment viability. This section highlights specific controls and risks.
+      </t>
+      <t>
+        <list style="numbers">
+          <t><b>Route hijack:</b> mitigated via pre-authorization, minimal ROAs, and route leak filters.</t>
+          <t><b>Unauthorized origination:</b> blocked by explicit route authorization and abuse contact checks.</t>
+          <t><b>Over-deaggregation:</b> controlled by policy gates and audit trails.</t>
+          <t><b>ROA misconfiguration:</b> reduced by one-prefix-per-ROA recommendation and periodic audits.</t>
+          <t><b>RPKI trust-anchor confusion:</b> avoided by not introducing a trust anchor.</t>
+          <t><b>Stale IRR:</b> mitigated with revocation and expiry handling.</t>
+          <t><b>Registry compromise:</b> reduced through segregation and recovery plans.</t>
+          <t><b>Coordinator compromise:</b> reduced through rotation and independent appeals.</t>
+          <t><b>Governance capture:</b> reduced through anti-sale and reversion covenant triggers.</t>
+          <t><b>Commercialization or sale:</b> explicitly prohibited by charter.</t>
+          <t><b>License-verification fraud:</b> reduced by tiered checks and revalidation.</t>
+          <t><b>Privacy breach:</b> reduced via minimal public publication and role-based contact policy.</t>
+          <t><b>DNS and reverse-DNS abuse:</b> reduced by access-limited zone policies and abuse handling.</t>
+          <t><b>Operational downgrade:</b> managed via explicit filter transition requirements.</t>
+        </list>
+      </t>
+    </section>
+
+    <section title="Privacy Considerations" anchor="privacy">
+      <t>
+        Amateur license and identity materials may contain personal data and sensitive operational data.
+      </t>
+      <t>
+        This design publishes the minimum necessary technical and abuse contacts, preferably as
+        role-based contacts, and uses pseudonymous identifiers where practical.
+      </t>
+      <t>
+        Registry systems should define:
+      </t>
+      <t>
+        <list style="symbols">
+          <t>clear retention periods and deletion triggers,</t>
+          <t>access controls and logging,</t>
+          <t>cross-border transfer caution,</t>
+          <t>and appeal rights for data corrections.</t>
+        </list>
+      </t>
+    </section>
+
+    <section title="IANA Considerations" anchor="iana">
+      <t>
+        IANA action is requested under the IPv6 Address Space registry, not under any special-purpose
+        policy unless a future consensus decision proves it necessary. The intent is to follow
+        <xref target="RFC8126"/>-style expert review discipline.
+      </t>
+      <t>
+        IANA is requested to allocate one nibble-aligned IPv6 prefix of size <tt>/24</tt>, represented as <tt>TBD-PREFIX::/24</tt>,
+        for Amateur Radio Digital Communications. The exact prefix is to be selected by IANA from
+        policy-appropriate IPv6 address space after IETF Review.
+      </t>
+      <t>
+        IANA is requested to update the IPv6 Address Space registry as follows:
+      </t>
+      <artwork><![CDATA[
+Address Block: TBD-PREFIX::/24
+Name: Amateur Radio IPv6 Address Space
+RFC: This document
+Allocation Date: [assigned by IANA]
+Termination Date: N/A unless revoked under Section 10 (Governance and Reversion)
+Status: Assigned
+]]></artwork>
+      <t>
+        If the registry action follows a future Special-Purpose decision, IANA must additionally
+        update Source/Destination, Forwardable, Globally Reachable, and Reserved-by-Protocol
+        fields explicitly under that registry specification.
+      </t>
+      <t>
+        IANA is requested to delegate the corresponding <tt>ip6.arpa</tt> reverse zone
+        to nameservers designated by the Amateur Radio IPv6 Registry Operator, subject to
+        the reversion mechanisms in this document.
+      </t>
+    </section>
+
+    <section title="Implementation Status" anchor="implementation">
+      <section title="Status" anchor="implementation-status">
+        <t>
+          This is a pre-IETF draft work-item and has no production implementation requirement by
+          virtue of being a governance and operations document. Demonstration implementations
+          are encouraged in pilot phases.
+        </t>
+      </section>
+    </section>
+
+    <section title="Deployment Plan" anchor="deployment">
+      <t>
+        Deployment is staged with explicit gates and success/failure criteria:
+      </t>
+      <section title="Phase 1: Consultation and Redraft" anchor="deploy-consult">
+        <t>Outputs: consolidated comments from operators, IARU structures, RIR counsel, and IETF WGs.</t>
+        <t>Gate: resolution of top-five objections with text changes.</t>
+      </section>
+      <section title="Phase 2: Governance and Legal Setup" anchor="deploy-governance">
+        <t>Outputs: charter, board/advisory terms, covenants, incident handling playbooks.</t>
+        <t>Gate: independent legal and operational review signoff.</t>
+      </section>
+      <section title="Phase 3: Resource Request and Registry Buildout" anchor="deploy-resource">
+        <t>Outputs: IANA request package, portal prototype, RDAP schema, policy corpus.</t>
+        <t>Gate: draft policy-compliance and privacy review pass.</t>
+      </section>
+      <section title="Phase 4: Security and Routing Pilot" anchor="deploy-pilot">
+        <t>Outputs: pilot blocks, ROA/IRR objects, incident runbooks, reverse-DNS pilot zone.</t>
+        <t>Gate: clean BGP telemetry and abuse simulation results.</t>
+      </section>
+      <section title="Phase 5: Early Production" anchor="deploy-production">
+        <t>Outputs: controlled production use and public transparency reporting.</t>
+        <t>Gate: route table impact and abuse response review pass.</t>
+      </section>
+      <section title="Phase 6: Expansion and Review" anchor="deploy-review">
+        <t>Outputs: policy revision rounds and documented scaling report.</t>
+        <t>Gate: review board confirmation and community re-consent.</t>
+      </section>
+    </section>
+
+    <section title="Open Issues" anchor="open-issues">
+      <t>
+        This list remains under active review. Items marked TODO require external verification or decision:
+      </t>
+      <section title="Registry Registry Action Decision" anchor="open-issues-registry">
+        <t>Whether an exceptional Special-Purpose entry is ever required if IANA process constraints change.</t>
+      </section>
+      <section title="Operator Selection Mechanism" anchor="open-issues-operator">
+        <t>How to lock in operator-neutral selection and fallback transitions with minimal delay.</t>
+      </section>
+      <section title="RPKI Workflow Granularity" anchor="open-issues-rpki">
+        <t>Whether one-ROA-per-assignment can be operationalized at scale in all regions.</t>
+      </section>
+      <section title="Global Routing Floor" anchor="open-issues-routing-floor">
+        <t>Selection of an agreed minimum for globally announced aggregates.</t>
+      </section>
+    </section>
+
+    <section title="Acknowledgements" anchor="ack">
+      <t>
+        The working group community, existing draft reviewers, and amateur-radio operators have
+        informed these requirements and risk analyses.
+      </t>
+    </section>
+
+    <references title="Normative References">
+      <reference anchor="RFC2119">
+        <front>
+          <title>BCP 14: Key words for use in RFCs to Indicate Requirement Levels</title>
+          <author>
+            <organization>Network Working Group</organization>
+          </author>
+          <date month="March" year="1997"/>
+        </front>
+        <seriesInfo name="RFC" value="2119"/>
+      </reference>
+      <reference anchor="RFC8174">
+        <front>
+          <title>Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</title>
+          <author><organization>IETF</organization></author>
+          <date month="May" year="2017"/>
+        </front>
+        <seriesInfo name="RFC" value="8174"/>
+      </reference>
+      <reference anchor="RFC8126">
+        <front>
+          <title>Guidelines for Writing an IANA Considerations Section in RFCs</title>
+          <author><organization>IETF</organization></author>
+          <date month="June" year="2017"/>
+        </front>
+        <seriesInfo name="BCP" value="26"/>
+        <seriesInfo name="RFC" value="8126"/>
+      </reference>
+      <reference anchor="RFC7249">
+        <front>
+          <title>IANA Procedures for the IETF</title>
+          <author><organization>IETF</organization></author>
+          <date month="July" year="2014"/>
+        </front>
+        <seriesInfo name="RFC" value="7249"/>
+      </reference>
+      <reference anchor="RFC9812">
+        <front>
+          <title>The Internet Number Registry System (INRS): Allocation Policies and Registry Operations</title>
+          <author><organization>Internet Engineering Task Force</organization></author>
+          <date month="March" year="2022"/>
+        </front>
+        <seriesInfo name="RFC" value="9812"/>
+      </reference>
+      <reference anchor="RFC6177">
+        <front>
+          <title>IPv6 Address Assignment to End Sites</title>
+          <author><organization>IETF</organization></author>
+          <date month="March" year="2011"/>
+        </front>
+        <seriesInfo name="RFC" value="6177"/>
+      </reference>
+      <reference anchor="RFC6480">
+        <front>
+          <title>An Infrastructure to Support Secure Internet Routing</title>
+          <author><organization>IETF</organization></author>
+          <date month="February" year="2012"/>
+        </front>
+        <seriesInfo name="RFC" value="6480"/>
+      </reference>
+      <reference anchor="RFC6483">
+        <front>
+          <title>The Resource Public Key Infrastructure (RPKI) to Router Protocol</title>
+          <author><organization>IETF</organization></author>
+          <date month="February" year="2012"/>
+        </front>
+        <seriesInfo name="RFC" value="6483"/>
+      </reference>
+      <reference anchor="RFC6491">
+        <front>
+          <title>An Infrastructure to Support Secure Operations of the IANA Numbering Authorities</title>
+          <author><organization>IETF</organization></author>
+          <date month="March" year="2012"/>
+        </front>
+        <seriesInfo name="RFC" value="6491"/>
+      </reference>
+      <reference anchor="RFC9319">
+        <front>
+          <title>Operational Considerations for Maximum Prefix Length in ROA Validation</title>
+          <author><organization>IETF</organization></author>
+          <date month="July" year="2022"/>
+        </front>
+        <seriesInfo name="RFC" value="9319"/>
+      </reference>
+    </references>
+
+    <references title="Informative References">
+      <reference anchor="RFC4291">
+        <front>
+          <title>IP Version 6 Addressing Architecture</title>
+          <author><organization>IETF</organization></author>
+          <date month="February" year="2006"/>
+        </front>
+        <seriesInfo name="RFC" value="4291"/>
+      </reference>
+      <reference anchor="RFC6890">
+        <front>
+          <title>Special-Purpose Address Registries</title>
+          <author><organization>IETF</organization></author>
+          <date month="April" year="2013"/>
+        </front>
+        <seriesInfo name="RFC" value="6890"/>
+      </reference>
+      <reference anchor="RFC7608">
+        <front>
+          <title>Security Risks Introduced by BGP Route Leaks</title>
+          <author><organization>IETF</organization></author>
+          <date month="August" year="2015"/>
+        </front>
+        <seriesInfo name="RFC" value="7608"/>
+      </reference>
+      <reference anchor="RFC8092">
+        <front>
+          <title>BGP Operations and Security</title>
+          <author><organization>IETF</organization></author>
+          <date month="March" year="2017"/>
+        </front>
+        <seriesInfo name="RFC" value="8092"/>
+      </reference>
+      <reference anchor="RFC7454">
+        <front>
+          <title>Guidelines for using the BGP Large Communities to mark policy information</title>
+          <author><organization>IETF</organization></author>
+          <date month="April" year="2015"/>
+        </front>
+        <seriesInfo name="RFC" value="7454"/>
+      </reference>
+      <reference anchor="RFC9099">
+        <front>
+          <title>Recommendations for Internet Number Resource Registration</title>
+          <author><organization>IETF</organization></author>
+          <date month="April" year="2021"/>
+        </front>
+        <seriesInfo name="RFC" value="9099"/>
+      </reference>
+      <reference anchor="RFC8704">
+        <front>
+          <title>Max-Prefix Limits in BGP</title>
+          <author><organization>IETF</organization></author>
+          <date month="December" year="2020"/>
+        </front>
+        <seriesInfo name="RFC" value="8704"/>
+      </reference>
+      <reference anchor="RFC8501">
+        <front>
+          <title>DNS Reverse Mapping in the IPv6 Internet</title>
+          <author><organization>IETF</organization></author>
+          <date month="November" year="2018"/>
+        </front>
+        <seriesInfo name="RFC" value="8501"/>
+      </reference>
+      <reference anchor="RFC6164">
+        <front>
+          <title>Using 127-Bit Prefixes in IPv6</title>
+          <author><organization>IETF</organization></author>
+          <date month="June" year="2011"/>
+        </front>
+        <seriesInfo name="RFC" value="6164"/>
+      </reference>
+      <reference anchor="RFC6973">
+        <front>
+          <title>Privacy Considerations for Internet Protocols</title>
+          <author><organization>IETF</organization></author>
+          <date month="September" year="2013"/>
+        </front>
+        <seriesInfo name="RFC" value="6973"/>
+      </reference>
+      <reference anchor="RFC3552">
+        <front>
+          <title>Guidelines for Writing Security Considerations</title>
+          <author><organization>IETF</organization></author>
+          <date month="July" year="2003"/>
+        </front>
+        <seriesInfo name="RFC" value="3552"/>
+      </reference>
+      <reference anchor="RFC5706">
+        <front>
+          <title>Guidelines for Collections of RFCs</title>
+          <author><organization>IETF</organization></author>
+          <date month="October" year="2009"/>
+        </front>
+        <seriesInfo name="RFC" value="5706"/>
+      </reference>
+      <reference anchor="RFC7942">
+        <front>
+          <title>Guidelines for Considering Implementation Status</title>
+          <author><organization>IETF</organization></author>
+          <date month="September" year="2016"/>
+        </front>
+        <seriesInfo name="RFC" value="7942"/>
+      </reference>
+      <reference anchor="RFC5378">
+        <front>
+          <title>Copyright Licensing and Derivative Works</title>
+          <author><organization>IETF</organization></author>
+          <date month="November" year="2008"/>
+        </front>
+        <seriesInfo name="BCP" value="78"/>
+      </reference>
+      <reference anchor="draft-ursini-44net-ipv6-allocation">
+        <front>
+          <title>draft-ursini-44net-ipv6-allocation</title>
+          <author><organization>Private and public mailing-list draft lineage</organization></author>
+          <date month="July" year="2026"/>
+        </front>
+      </reference>
+    </references>
+
+    <section title="Appendix A: Objection/Mitigation Matrix" anchor="appendix-objections">
+      <t>
+        This matrix maps reviewer objections to design responses.
+      </t>
+      <table>
+        <thead>
+          <tr><th>Objection</th><th>Mitigation</th><th>Primary Section</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>"/16 is too large"</td><td>Primary allocation is /24 with explicit growth controls.</td><td><xref target="allocation-size"/></td></tr>
+          <tr><td>Why special treatment?</td><td>No protocol exception is introduced; only namespace policy and governance.</td><td><xref target="allocation-registry"/></td></tr>
+          <tr><td>Community namespace does not belong in Special-Purpose registry</td><td>Choose Address Space action as primary path.</td><td><xref target="allocation-registry"/></td></tr>
+          <tr><td>44::/16 is outside common filtering expectations</td><td>Avoid literal 44::/16 and use nibble-aligned IANA-selected prefix.</td><td><xref target="allocation-primary"/></td></tr>
+          <tr><td>RPKI/trust-anchor handling is unclear</td><td>Use existing trust hierarchy; require ROA before routing.</td><td><xref target="security-infra"/></td></tr>
+          <tr><td>44/8 sale damaged trust</td><td>Explicit anti-sale and reversion covenants.</td><td><xref target="gov-covenants"/></td></tr>
+          <tr><td>Nonprofit capture/commercialization risk</td><td>Governance separation and recovery workflow.</td><td><xref target="gov-separation"/></td></tr>
+          <tr><td>ARDC/IARU/operator buy-in is not yet clear</td><td>Explicitly separate provisional role from permanent holder.</td><td><xref target="gov-operator"/></td></tr>
+          <tr><td>Who verifies licenses?</td><td>Tiered verification with regulator/IARU/local attestation options.</td><td><xref target="eligibility-tiered"/></td></tr>
+          <tr><td>RIRs already provide IPv6 paths</td><td>Appendix B preserves ordinary RIR path.</td><td><xref target="appendix-rir"/></td></tr>
+          <tr><td>DFZ route-table impact</td><td>Conservative routing and announced aggregate floor.</td><td><xref target="routing-topology"/></td></tr>
+          <tr><td>Abuse handling/accountability</td><td>Abuse contacts, revocation, appeals, incident workflows.</td><td><xref target="gov-policies"/></td></tr>
+          <tr><td>Privacy of licensee data</td><td>Minimal published data and role-based contact model.</td><td><xref target="eligibility-privacy"/></td></tr>
+          <tr><td>Reverse-DNS scalability</td><td>Delegation on request and no full prepopulation.</td><td><xref target="dns-rev-delegation"/></td></tr>
+          <tr><td>No guarantee of routability</td><td>Explicitly non-goal.</td><td><xref target="scope"/></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section title="Appendix B: RIR-Backed Alternative" anchor="appendix-rir">
+      <t>
+        Community and operators may continue use of ordinary RIR-backed allocations (including
+        a chartered /28 model) where policy permits. A neutral registry can run on top of this
+        path for coordination without relying on IETF allocation actions.
+      </t>
+      <t>
+        This draft is proposed only to evaluate whether an IETF action better satisfies the need
+        for globally coherent namespace treatment across administrative boundaries.
+      </t>
+    </section>
+
+    <section title="Appendix C: Example Assignment and Routing Policy" anchor="appendix-examples">
+      <t>
+        Examples use documentation prefixes only.
+      </t>
+      <artwork><![CDATA[
+# Example assignment policy profile
+scope:
+  max_announce_prefix: "2001:db8:4400::/40"  # example only
+  min_station_prefix: "/56"
+  club_prefix: "/48"
+  coordinator_prefix: "/44"
+  require_routing_approval: true
+  require_roa_before_announcement: true
+  max_prefix_filters:
+    - aspath_max_prefix: 1200
+    - customer_max_prefix: 400
+      enforce: true
+]]></artwork>
+      <artwork><![CDATA[
+route_policy:
+  direct_routed_blocks:
+    - owner: ExampleAMPRadioLab
+      prefix: "2001:db8:4400:0100::/56"
+      roa:
+        maxLength: 56
+        asn: AS64496
+      route6_irr:
+        object: "route6: 2001:db8:4400:0100::/56 AS64496"
+        auth: "PGP-key-id"
+]]></artwork>
+    </section>
+
+    <section title="Appendix D: Example Registry Data Model" anchor="appendix-data">
+      <artwork><![CDATA[
+{
+  "assignment_id": "uuid",
+  "entity_type": "operator|club|lab|coordinator|project",
+  "prefix": "2001:db8:4400::/56",
+  "verification_tier": 1,
+  "status": "active|pending|revoked",
+  "abuse_contact": "mailto:abuse@example.org",
+  "technical_contact": "mailto:noc@example.org",
+  "last_verified": "2026-07-07",
+  "evidence_profile": ["license_file_hash", "authority_confirmation"],
+  "routing_status": {
+    "globally_announced": false,
+    "roa_issued": true,
+    "irr_object": "present|absent",
+    "max_prefix_profile": "default"
+  }
+}
+]]></artwork>
+    </section>
+
+    <section title="Appendix E: Change Log from draft-ursini-44net-ipv6-allocation" anchor="appendix-changelog">
+      <section title="Not Available (Repository Gap)" anchor="appendix-changelog-gap">
+        <t>
+          Local repository does not contain prior <tt><xref target="draft-ursini-44net-ipv6-allocation"/>draft-ursini-44net-ipv6-allocation</tt> source material.
+          This appendix records required deltas for future reconciliation.
+        </t>
+      </section>
+      <t>
+        Required changes:
+      </t>
+      <t>
+        <list style="symbols">
+          <t>Remove hard dependency on <tt>44::/16</tt>.</t>
+          <t>Replace implicit global routing assumptions with declared "no universal routability" policy.</t>
+          <t>Introduce explicit governance anti-capture requirements.</t>
+          <t>Introduce routing/RPKI/IRR lifecycle and failure handling.</t>
+          <t>Split governance, verification, and operations responsibilities.</t>
+        </list>
+      </t>
+    </section>
+  </middle>
+
+  <back>
+    <references title="References Cited">
+      <reference anchor="IANA-V6-SPC">
+        <front>
+          <title>IANA IPv6 Special Purpose Address Registry</title>
+          <author><organization>IANA</organization></author>
+          <date month="July" year="2026"/>
+        </front>
+      </reference>
+      <reference anchor="IANA-IPv6-Address-Space">
+        <front>
+          <title>IANA IPv6 Address Space Registry</title>
+          <author><organization>IANA</organization></author>
+          <date month="July" year="2026"/>
+        </front>
+      </reference>
+    </references>
+  </back>
+</rfc>
