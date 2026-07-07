@@ -1,39 +1,62 @@
 # Design Decisions
 
-## Why not `44::/16`
+## 1) Why not `44::/16`
 
-`44::/16` is rejected as a hard-coded bit pattern for three reasons:
+The active model does not request a literal `44`-rooted prefix. A fixed-symbol namespace is not necessary for community coordination and risks operational misconceptions, filter friction, and unnecessary architectural coupling.
 
-- Operational predictability: any fixed legacy prefix is treated as immutable and has a higher risk of filter mismatch and stale policy assumptions.
-- Allocation hygiene: a large, fixed community block can produce deaggregation pressure without evidence of sustained demand.
-- Review posture: fixed historical symbolism is weaker reviewly than IETF process for a neutral, policy-driven namespace.
+## 2) Why not Special-Purpose in this revision
 
-## Why `/24` is the primary IETF proposal
+The current revision is intentionally RIR-first:
 
-The `/24` is selected as a conservative, policy-appropriate starting point:
+- Operates with ordinary globally unique GUA,
+- Uses existing RIR and registry governance,
+- Avoids re-framing this work as a standards or special-purpose registry action,
+- Leaves IETF/IANA questions strictly to a non-normative future appendix.
 
-- It is nibble-aligned and manageable for aggregation.
-- It gives operational room for regional overlays while constraining initial exposure.
-- It lowers route hygiene and abuse blast radius versus `/16`.
-- It allows concrete verification and adjustment during pilot and expansion phases.
+## 3) Why RIR-backed ordinary GUA is primary
 
-## Why ordinary RIR `/28` path is explicitly included
+It is operationally cleaner, easier to align with policy, and avoids bypassing RIR accountability.
 
-The draft includes the RIR-backed ordinary global-unicast option because:
+## 4) Why /28 target
 
-- Many communities already operate effectively inside existing RIR policy.
-- RIR allocation avoids conflating operational need with protocol registry treatment.
-- It provides a lower-risk fallback and prevents this draft from becoming a single-point dependency.
-- The presence of this option protects against overreach and demonstrates that IETF action is only for the common namespace question.
+`/28` is a manageable operating target when justified by policy and forecast. It preserves growth room while avoiding oversized default allocations.
 
-## Why no new RPKI trust anchor
+## 5) Why bootstrap smaller than /28 is acceptable
 
-No new RPKI trust anchor is introduced because the design does not define protocol changes or
-new certificate authority infrastructure. It only requires operationally standard ROA and route
-authorization workflows over the selected allocation path.
+The revision allows a smaller starting allocation only with explicit RIR-consistent growth planning and clear revalidation gates.
 
-## Why operator-neutral governance and reversion are mandatory
+## 6) Why future `/24` remains appendix-only
 
-- A single permanent operator increases concentration risk and potential commercialization pressure.
-- Reversion, escrow, and multi-party oversight are required to protect mission continuity and public trust.
-- Separate policy, operations, appeals, and incident lanes reduce capture and improve reviewability.
+The appendix keeps long-horizon community coherence options open while preventing this revision from depending on IANA review outcomes that are not yet requested.
+
+## 7) Why ARDC is intended initial operator, conditionally
+
+ARDC is listed only as intended initial Registry Operator pending written acceptance and legal framework. The draft does not assume ARDC endorsement.
+
+## 8) Why H2 signs/pays
+
+H2 is the proposed legal holder for agreement/accounting path because fee and holder duties require clear legal identity; this is explicitly marked as requiring legal review and documentary evidence.
+
+## 9) Why AAARC fallback custodian
+
+Fallback authority improves continuity. However, the draft requires officer/board authorization before relying on that route.
+
+## 10) Why no new trust anchor
+
+No new trust anchor is introduced; this avoids protocol-layer complexity and aligns with the ordinary RPKI hierarchy requirement.
+
+## 11) Why /56 default
+
+`/56` gives sufficient station-scale capability without forcing route announcements, while preserving room for staged scaling.
+
+## 12) Why /48 substantial site class
+
+`/48` is the standard substantial site granularity and ordinary direct-routing ceiling, with stronger justification requirements for announcements.
+
+## 13) Why rare /44 direct-global exception exists
+
+Some emergency/public-service and high-complexity local/regional topologies require controlled, isolated segmentation. `/44` is intentionally exceptional and heavily conditioned.
+
+## 14) Why no ASN proposal
+
+This revision is not about ASN governance, does not define or request special-use ASN behavior, and includes no related-work section for ASN mechanisms.

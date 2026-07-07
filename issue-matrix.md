@@ -1,22 +1,23 @@
-# Objection-to-Section Matrix
+# Objection/Mitigation Matrix
 
-The matrix maps likely review objections to authoritative sections in
-`draft-amateur-radio-ipv6-allocation-00.xml`.
+| Objection | Risk | Mitigation | Draft section | Status | Remaining evidence needed |
+|---|---|---|---|---|---|
+| `44::/16` is unnecessary | Could indicate legacy-symbol approach | Active model is RIR-backed ordinary GUA; `/24` future path only in appendix | [scope](#scope), [iana](#iana), [app-future](#app-future) | Mitigated | None for active model; keep history for change log |
+| Why special treatment? | Unjustified governance exception | No protocol exception, no IANA action, no special-use routing rules | [status](#status), [allocation-model](#allocation-model) | Mitigated | None |
+| Community namespace does not belong in Special-Purpose registry | Wrong registry action could invalidate review | Explicitly excludes Special-Purpose action in active model | [scope](#scope), [iana](#iana) | Mitigated | None |
+| `44::/16` may trigger filtering skepticism | Route operators may treat as anomalous | Active model does not request fixed prefix; examples use documentation space only | [status](#status), [assignment-policy](#assignment-policy), [app-examples](#app-examples) | Mitigated | None |
+| RPKI/trust-anchor handling is unclear | Trust confusion and invalid origin risk | No new trust anchor; standard RPKI hierarchy only | [rpki](#rpki) | Mitigated | Validate local tooling assumptions |
+| `44/8` sale damaged trust | Perception of monetization and capture | Anti-sale/anti-pledge/anti-lease policy and auditability | [governance-model](#governance-model), [legal-holder](#legal-holder) | Mitigated | Covenant text and enforcement logs |
+| Nonprofit capture/commercialization risk | Mission drift toward resale/monetization | Explicit anti-commercialization language + revalidation/cure rules | [scope](#scope), [governance-model](#governance-model) | Mitigated | Governance bylaw completion |
+| ARDC/IARU/operator buy-in is not yet written | False implied endorsement risk | All ARDC roles marked conditional pending written acceptance | [legal-holder](#legal-holder) | Open | Written acceptance or alternate operator |
+| Who verifies licenses? | Inconsistent eligibility and fraud exposure | Tiered verification process, role contacts, appeal path | [eligibility](#eligibility) | Mitigated | Evidence source matrix |
+| RIRs already provide IPv6 paths | Duplicate work / bypass risk | Draft explicitly centers RIR path | [allocation-model](#allocation-model), [implementation](#implementation) | Mitigated | RIR policy check |
+| DFZ route-table impact | DFZ growth and deaggregation risk | Aggregate-first policy and max-prefix recommendations | [routing](#routing) | Mitigated | Validate with pilot |
+| Abuse handling/accountability | Inadequate abuse control in practice | Role-based abuse contact, incident workflow, transparency metrics | [governance-model](#governance-model), [operational](#operations) | Mitigated | Published process and metrics |
+| Privacy of licensee data | Personal data exposure and legal noncompliance | Role contacts + redaction + deletion policy + appeals | [privacy](#privacy) | Mitigated | Legal policy review |
+| Reverse-DNS scalability | Unbounded PTR operational burden | On-request delegation and no prepopulation | [dns](#dns), [app-examples](#app-examples) | Mitigated | Zone scaling plan |
+| No guarantee of routability | Overpromising resource utility | Explicit non-goal with 90-day cure/revalidation process | [status](#status), [routing](#routing) | Mitigated | N/A |
+| Direct /44 could cause deaggregation | Unexpected route instability and filters | Dedicated section with enhanced review + exact ROA + withdrawal rules | [special-local-44](#special-local-44) | Mitigated | Review board criteria |
+| H2 signs/pays but ARDC operates | Legal chain ambiguity | Separate Legal Holder/Operator roles with written agreements required | [legal-holder](#legal-holder) | Open | Agreement artifacts |
+| Fallback club authority is not documented | Continuity and accountability gap | Explicit fallback condition and officer/board authorization TODO | [legal-holder](#legal-holder) | Open | AAARC legal authorization |
 
-| Objection | Draft location | Response summary |
-| --- | --- | --- |
-| `/16 is too large` | `<xref target="allocation-size"/>` and `<xref target="assignment"/>` | Prefix reduced to `/24` with strict /56 and /48 defaults; larger only via documented exception |
-| `Why special treatment?` | `<xref target="allocation-registry"/>` | No protocol extensions; governance + namespace coordination only |
-| `Community namespace does not belong in Special-Purpose registry` | `<xref target="allocation-registry"/>`, `<xref target="iana"/>` | Primary path is IPv6 Address Space registry; Special-Purpose only if future consensus requires |
-| `44::/16 is outside common global-unicast filtering expectations` | `<xref target="allocation-primary"/>` | No dependency on `44::/16`; placeholder `TBD-PREFIX::/24` |
-| `RPKI/trust-anchor handling is unclear` | `<xref target="security-infra"/>` | No new trust anchor; existing hierarchy; ROA required before routing |
-| `44/8 sale damaged trust` | `<xref target="gov-covenants"/>` | Anti-sale/anti-pledge/anti-lease covenants and reversion triggers |
-| `Nonprofit capture/commercialization risk` | `<xref target="gov-separation"/>`, `<xref target="gov-covenants"/>` | Separation of policy/ops/incident, public board/advisory, covenants |
-| `ARDC/IARU/operator buy-in is not yet clear` | `<xref target="gov-operator"/>` | ARDC/IARU are explicitly non-permanent and non-exclusive |
-| `Who verifies licenses?` | `<xref target="eligibility-tiered"/>` | Tiered verification via regulator, IARU/member society, manual attestation |
-| `RIRs already provide IPv6 paths` | `<xref target="appendix-rir"/>` | Ordinary RIR-backed path retained as Appendix B |
-| `DFZ route-table impact` | `<xref target="routing-topology"/>`, `<xref target="routing-control"/>` | Conservative aggregate-first policy, max-prefix and leak controls |
-| `Abuse handling/accountability` | `<xref target="gov-policies"/>`, `<xref target="routing-gates"/>` | Abuse contacts and explicit revocation route controls |
-| `Privacy of licensee data` | `<xref target="eligibility-privacy"/>` | Minimal publication, role contacts, retention and appeal requirements |
-| `Reverse-DNS scalability` | `<xref target="dns-rev-delegation"/>` | On-request delegation and no full pre-population |
-| `No guarantee of routability` | `<xref target="scope"/>`, `<xref target="deployment"/>` | Explicitly not guaranteed; gates before direct BGP |

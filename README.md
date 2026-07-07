@@ -1,45 +1,59 @@
-# Amateur Radio IPv6 Allocation Draft
+# Amateur Radio IPv6 Registry Profile
 
-This repository contains a reviewer-targeted Internet-Draft package for:
+This repository contains an individual Internet-Draft for:
 
-- `draft-amateur-radio-ipv6-allocation-00.xml`
-- `draft-amateur-radio-ipv6-allocation-00.txt` (generated when xml2rfc is available)
+- `draft-hadley-amateur-radio-ipv6-registry-00.xml`
+- `draft-hadley-amateur-radio-ipv6-registry-00.txt` (generated when xml2rfc is available)
+- `draft-hadley-amateur-radio-ipv6-registry-00.html` (generated when xml2rfc is available)
 
-It is written to be reviewed in v6ops/6man/dnsop/routing-area contexts with explicit treatment of
-governance, routing, RPKI, and reverse-DNS operations.
+This is a RIR-first, ordinary globally unique GUA model for non-commercial, educational,
+experimental, emergency, and public-service amateur-radio networking.
 
-## Layout
+The active revision:
 
-- `draft-amateur-radio-ipv6-allocation-00.xml`: RFCXML source.
-- `Makefile`: standard build targets (`txt`, `html`, `nits`, `clean`).
-- `issue-matrix.md`: objection-to-section mapping.
-- `design-decisions.md`: rationale for key architecture choices.
-- `references-to-verify.md`: placeholders for externally unverifiable claims.
-- `TODO.md`: remaining open issues for human review.
+- requests no IANA action,
+- does not request `44::/16`,
+- is not a special-use ASN proposal,
+- is informational and non-standard-track,
+- relies on a future IETF/IANA `/24` discussion only as a non-normative appendix.
 
-## Prerequisites
+## Current actor framing
 
-Recommended tools:
+- Intended initial Registry Operator: **ARDC**, pending written acceptance and agreement.
+- Fallback Custodian: **Ashland Area Amateur Radio Club, Ashland, Ohio**, pending officer authorization.
+- Proposed Legal Resource Holder/Payer: **H2 Technologies LLC**, pending legal and RIR review.
+- Temporary universal contact: **Austin.Hadley@H2TechnologiesLLC.com** until role contacts are created.
 
-- `xml2rfc`
-- `idnits`
-- `make`
+## Build instructions
 
-If unavailable, keep files in XML form and track manual review in `TODO.md`.
-
-## Build
-
-```pwsh
+```bash
 make txt
 make html
 make nits
 ```
 
-## Review expectations
+## Repository files
 
-Before posting, confirm:
+- `draft-hadley-amateur-radio-ipv6-registry-00.xml`: active draft source.
+- `draft-hadley-amateur-radio-ipv6-registry-00.txt`: generated text draft (if xml2rfc available).
+- `draft-hadley-amateur-radio-ipv6-registry-00.html`: generated HTML draft (if xml2rfc available).
+- `README.md`: this document.
+- `Makefile`: POSIX targets (`txt`, `html`, `nits`, `clean`).
+- `TODO.md`: structured unresolved items with owners and status.
+- `issue-matrix.md`: objection-to-section risk matrix.
+- `design-decisions.md`: rationale and architecture rationale.
+- `references-to-verify.md`: all references requiring live verification.
+- `rir-application-outline.md`: RIR request evidence checklist.
+- `operator-evidence-and-gaps.md`: explicit evidence inventory for H2/ARDC/AAARC.
+- `governance-charter-outline.md`: draft governance charter content.
+- `routing-policy.md`: operational routing policy artifact.
+- `privacy-and-verification-policy.md`: operational privacy and verification text.
+- `changelog.md`: change list vs prior 44::/16-style approaches.
 
-- no unresolved factual claims remain as placeholders,
-- all objections are mapped in `issue-matrix.md`,
-- IANA registry actions are explicit for the chosen path,
-- routing/RPKI/abuse/reversion requirements are coherent and consistent with current policy.
+## Review focus for next iteration
+
+- `/28` justification against applicable RIR policy.
+- written evidence of H2, ARDC, and fallback-custodian agreements.
+- role-based contact creation for abuse/DNS/RPKI/routing appeals.
+- privacy and retention policy legal review.
+- RIR forecast completeness (1/2/5 year).
